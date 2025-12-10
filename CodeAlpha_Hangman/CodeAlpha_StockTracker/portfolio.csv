@@ -1,0 +1,54 @@
+import pandas as pd # Nécessite l'installation de la bibliothèque pandas
+import yfinance as yf # Nécessite la bibliothèque yfinance pour les prix réels
+
+class Stock:
+    """Représente une seule position d'action dans le portefeuille."""
+    def __init__(self, symbol: str, quantity: float, purchase_price: float):
+        self.symbol = symbol.upper()
+        self.quantity = quantity
+        self.purchase_price = purchase_price
+        # self.current_price = 0.0 # Sera mis à jour par la classe Portfolio
+
+    def __str__(self):
+        return (f"{self.symbol}: {self.quantity} unités @ {self.purchase_price:.2f} "
+                f"(Coût Total: {self.quantity * self.purchase_price:.2f})")
+
+class Portfolio:
+    """Gère l'ensemble du portefeuille, la lecture/écriture CSV et la mise à jour des prix."""
+    def __init__(self, file_path: str = 'portfolio.csv'):
+        self.file_path = file_path
+        self.holdings = {} # Dictionnaire pour stocker les objets Stock
+        self.load_portfolio()
+
+    def load_portfolio(self):
+        """Charge les données du portefeuille depuis le fichier CSV."""
+        try:
+            df = pd.read_csv(self.file_path)
+            for _, row in df.iterrows():
+                stock = Stock(
+                    symbol=row['Symbol'],
+                    quantity=row['Quantity'],
+                    purchase_price=row['Purchase_Price']
+                )
+                self.holdings[stock.symbol] = stock
+            print(f"Portefeuille chargé : {len(self.holdings)} positions.")
+        except FileNotFoundError:
+            print(f"Fichier {self.file_path} non trouvé. Création d'un portefeuille vide.")
+        except Exception as e:
+            print(f"Erreur lors du chargement du portefeuille: {e}")
+
+    def display_holdings(self):
+        """Affiche toutes les positions actuelles."""
+        if not self.holdings:
+            print("Le portefeuille est vide.")
+            return
+
+        print("\n--- PORTEFEUILLE ACTUEL ---")
+        for stock in self.holdings.values():
+            print(stock)
+        print("---------------------------\n")
+
+# Exemple d'utilisation :
+# if __name__ == "__main__":
+#     my_portfolio = Portfolio('portfolio.csv')
+#     my_portfolio.display_holdings()
